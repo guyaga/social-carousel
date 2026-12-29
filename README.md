@@ -1,112 +1,113 @@
 # social-carousel
 
-A Claude Code skill that generates branded multi-slide social media carousels using AI image generation.
+A Claude Code skill that makes **social media carousels** for Instagram, LinkedIn, Facebook and Threads,
+in three formats:
 
-> Course bonus for the **10 Days, 10 Skills** AI course by [Guy Aga](https://bestguy.ai).
+1. **Images only**, including the **seamless panorama**: one wide picture whose lines and shapes run across
+   the slide borders, cut into slides that flow into each other when people swipe.
+2. **Images mixed with video slides**: a slide that starts as the exact still and comes alive, or your own clip.
+3. **One long reel** (1080x1920) that travels across the whole panorama.
 
-![Pipeline](docs/infographic.png)
+It checks its own work (the slides glue back into the original to the pixel, plus a seam contact sheet),
+and hands the result to the [social-media-publisher](https://github.com/guyaga/10d10s-day07-social-media)
+skill when you want to post or schedule it.
 
-## What it does
+![A 4-slide seamless panorama: the cut lines are dashed](docs/panorama-preview-strip.png)
 
-One command → 7 on-brand carousel slides (Instagram, LinkedIn, X, Facebook).
+![Seam check: each slide, and a zoom of every cut](docs/panorama-contact-sheet.png)
 
-- **Pick your model** — `nano-banano-pro` (Gemini 3 Pro Image), `gpt-image-2` (OpenAI), or both for comparison.
-- **Brand-aware** — auto-loads colors, fonts, logo, and person photo from your active [`brand-kit`](https://github.com/guyaga/brand-kit) if installed; falls back to local cache or inline interview.
-- **Coherent across slides** — same palette, typography, logo placement, and visual style locked across the whole carousel.
-- **Numbered output** — saves to `~/carousels/<topic>-<date>/slide-NN.png` plus a manifest.
+## What you need
 
-## Install
+| | |
+|---|---|
+| Claude Code | any plan |
+| Node.js 18+ | https://nodejs.org |
+| ffmpeg | only for video slides and reels (`winget install ffmpeg` / `brew install ffmpeg`) |
+| Gemini API key | optional, for AI backgrounds and slides (Nano Banana 3, about $0.05 per image). Free key: https://aistudio.google.com/apikey |
+| OpenAI API key | optional, for GPT Image 2.5 instead |
 
-**Windows (PowerShell):**
+**Cost:** code-drawn panoramas, cutting, previews, video slides and reels are free.
+An AI background for a whole panorama is one image (about $0.05-0.07). Classic AI slides are about $0.05 each.
+
+## Install: paste this into Claude Code
+
+```
+Install the social-carousel skill from https://github.com/guyaga/social-carousel into
+~/.claude/skills/social-carousel (git clone, or git pull if it is already there), run npm install
+in that folder, then run "node ~/.claude/skills/social-carousel/setup.mjs" and tell me what it says.
+```
+
+One-line installers:
+
 ```powershell
-iwr https://raw.githubusercontent.com/guyaga/social-carousel/main/install.ps1 | iex
+iwr https://raw.githubusercontent.com/guyaga/social-carousel/main/install.ps1 | iex     # Windows
 ```
-
-**Mac / Linux:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/guyaga/social-carousel/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/guyaga/social-carousel/main/install.sh | bash   # Mac / Linux
 ```
 
-**Manual:**
+Manual:
+
 ```bash
 git clone https://github.com/guyaga/social-carousel ~/.claude/skills/social-carousel
-cd ~/.claude/skills/social-carousel
-npm install
-node setup.mjs
+cd ~/.claude/skills/social-carousel && npm install && node setup.mjs
 ```
 
-## Setup — API keys
+Already installed an older version? `git pull` then `npm install` (new packages were added).
 
-Set at least one:
+Set an image key if you want AI images:
 
 ```bash
-# Mac / Linux
-export GEMINI_API_KEY=...      # → nano-banano-pro
-export OPENAI_API_KEY=sk-...   # → gpt-image-2
-
-# Windows PowerShell
-$env:GEMINI_API_KEY="..."
-$env:OPENAI_API_KEY="sk-..."
+export GEMINI_API_KEY=...          # Mac / Linux
+$env:GEMINI_API_KEY="..."          # Windows PowerShell
 ```
 
-If you only set one, the skill defaults to that model.
-
-## Generate a carousel
-
-```bash
-node ~/.claude/skills/social-carousel/cli.mjs
-```
-
-You'll be asked:
-
-1. **Model** — `nano` / `gpt2` / `both`
-2. **Brand** — auto-loads from `brand-kit` if installed; otherwise asks once and caches locally.
-3. **Content** — hook headline, 5 list items (each title + body), CTA copy.
-
-Then 7 slides fire in parallel. Done in under 2 minutes.
-
-## Output structure
+## First things to ask
 
 ```
-~/carousels/<topic>-2026-05-04/
-├── slide-01.png       ← hook slide
-├── slide-02.png       ← point 1
-├── slide-03.png       ← point 2
-├── slide-04.png       ← point 3
-├── slide-05.png       ← point 4
-├── slide-06.png       ← point 5
-├── slide-07.png       ← CTA slide
-└── carousel.json      ← prompts + brand snapshot used (for re-runs)
+Make me a 4-slide seamless panorama carousel about waking up early. Free version, no AI.
+```
+```
+Make a 5-slide seamless carousel about our new coffee blend, with an AI background of one long
+coffee bar scene, in my brand colours. Show me the preview strip first.
+```
+```
+Turn that carousel into a reel with music.mp3, and make slide 3 a video slide.
+```
+```
+I made a 4320x1350 design in Canva: cut it into 4 Instagram slides and check the seams.
+```
+```
+Schedule the carousel on Instagram for Sunday 10:00 with this caption.
+```
+(The last one uses the social-media-publisher skill, which always shows a preview and asks first.)
+
+## What you get
+
+```
+~/carousels/<name>-<date>/
+  slide-01.png ... slide-04.png   1080x1350 each, ready to post
+  slide-03.mp4                    video slide (if asked)
+  reel.mp4                        1080x1920 (if asked)
+  panorama.png                    the whole wide canvas
+  preview-strip.png               the panorama small, with the cut lines
+  contact-sheet.png               the slides one by one + a zoom of every seam
+  check.json                      the pixel check and seam numbers
+  panorama.json                   the design; edit it and re-run with --spec
+  post-command.txt                the command to post it with social-media-publisher
 ```
 
-If you picked `both`, slides are tagged: `slide-01-nano.png`, `slide-01-gpt2.png`, etc.
+## Files
 
-## Brand source — fallback chain
+| File | What it does |
+|---|---|
+| `panorama.mjs` | Seamless panorama: build, cut, check, preview, video slides, reel |
+| `cli.mjs` | Classic AI carousel: hook + 5 points + CTA, one AI image per slide |
+| `setup.mjs` | Setup check with next steps |
+| `lib/` | Panorama engine, video, image models, brand loading |
+| `references/` | Panorama spec, the three formats, design rules, where the seamless method comes from |
 
-The skill looks for brand info in this order:
+Pairs with [brand-kit](https://github.com/guyaga/brand-kit) (your colours and logo in one place)
+and [social-media-publisher](https://github.com/guyaga/10d10s-day07-social-media) (post and schedule).
 
-1. **`brand-kit`** — `~/.claude/brand-kits/active.txt` (if `brand-kit` is installed and a brand is active)
-2. **Local cache** — `~/.claude/skills/social-carousel/brand.json` (saved on first inline run)
-3. **Inline interview** — asks you for colors/fonts/voice once, then caches locally
-
-You don't have to install `brand-kit` to use `social-carousel`. But if you have it, every skill stays in sync.
-
-## Coherence rules (locked across all slides)
-
-- Same brand palette — no per-slide color drift
-- Same `visual_style.description` injected into every prompt
-- Same logo placement (bottom-right when a logo asset is present)
-- Same person identity description (when a person photo is part of the brand)
-- Same aspect ratio (1:1 default)
-
-## Pairs with
-
-- [`brand-kit`](https://github.com/guyaga/brand-kit) — the brand source-of-truth this skill consumes.
-
-## License
-
-MIT.
-
----
-
-Built for the [10 Days, 10 Skills](https://bestguy.ai/thebigbomb) free AI course by Guy Aga.
+MIT license.

@@ -45,8 +45,8 @@ async function main() {
     console.log(`Model: ${model} (only one available)`);
   } else {
     console.log("Pick image model:");
-    console.log("  1) nano-banano-pro (Gemini 3 Pro)");
-    console.log("  2) gpt-image-2 (OpenAI)");
+    console.log("  1) Nano Banana 3 (Gemini)");
+    console.log("  2) GPT Image 2.5 Sunburst (OpenAI)");
     console.log("  3) both (compare)");
     const pick = await ask("Choice", "1");
     model = pick === "2" ? "gpt2" : pick === "3" ? "both" : "nano";
@@ -133,8 +133,9 @@ async function main() {
 async function genOne({ outDir, spec, prompt, refs, modelName, modelTag }) {
   const mod = modelName === "nano" ? nano : gpt2;
   try {
-    const buf = await mod.generate({ prompt, aspect: "1:1", refs });
-    return saveSlide({ outDir, slideNumber: spec.n, modelTag, buffer: buf });
+    const { buffer, cost } = await mod.generate({ prompt, aspect: process.env.CAROUSEL_ASPECT || "4:5", refs });
+    if (cost) console.log(`  slide ${spec.n} (${modelName}): ~$${cost.toFixed(3)}`);
+    return saveSlide({ outDir, slideNumber: spec.n, modelTag, buffer });
   } catch (err) {
     throw new Error(`slide ${spec.n} (${modelName}): ${err.message}`);
   }

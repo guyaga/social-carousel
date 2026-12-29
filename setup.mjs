@@ -1,42 +1,41 @@
-// First-run setup for social-carousel.
+// Setup check for social-carousel: what is installed, what is connected, what to do next.
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as url from "node:url";
 import { homedir } from "node:os";
+import { spawnSync } from "node:child_process";
 
 const SKILL_DIR = path.dirname(url.fileURLToPath(import.meta.url));
-const HAS_GEMINI = !!process.env.GEMINI_API_KEY;
-const HAS_OPENAI = !!process.env.OPENAI_API_KEY;
-const BRAND_KIT_INSTALLED = fs.existsSync(
-  path.join(homedir(), ".claude", "skills", "brand-kit", "lib", "render.mjs")
-);
+const ok = (m) => console.log(`  OK    ${m}`);
+const no = (m) => console.log(`  --    ${m}`);
+const steps = [];
 
-console.log("\n📐 social-carousel — setup\n");
+console.log("\nsocial-carousel: setup check\n");
+const major = Number(process.versions.node.split(".")[0]);
+if (major >= 18) ok(`Node ${process.versions.node}`); else { no(`Node ${process.versions.node} is too old`); steps.push("Install Node 18 or newer: https://nodejs.org"); }
 
-if (!HAS_GEMINI && !HAS_OPENAI) {
-  console.log("⚠ No image-gen API keys found.");
-  console.log("  Set at least one before generating:");
-  console.log("    Mac/Linux:   export GEMINI_API_KEY=...");
-  console.log("                 export OPENAI_API_KEY=sk-...");
-  console.log("    Windows PS:  $env:GEMINI_API_KEY=\"...\"");
-  console.log("                 $env:OPENAI_API_KEY=\"sk-...\"");
-} else {
-  console.log("API keys detected:");
-  if (HAS_GEMINI) console.log("  ✓ GEMINI_API_KEY  (nano-banano-pro available)");
-  if (HAS_OPENAI) console.log("  ✓ OPENAI_API_KEY  (gpt-image-2 available)");
+let sharpOk = false;
+try { await import("sharp"); sharpOk = true; ok("sharp (image cutting) installed"); }
+catch { no("Packages not installed"); steps.push(`Install the packages:  npm install --prefix "${SKILL_DIR}"`); }
+
+if (spawnSync("ffmpeg", ["-version"]).status === 0) ok("ffmpeg (video slides and reels)");
+else { no("ffmpeg not found (only needed for video slides and the long reel)"); steps.push("For video: install ffmpeg (Windows: winget install ffmpeg, Mac: brew install ffmpeg)."); }
+
+const gem = !!(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
+const oai = !!process.env.OPENAI_API_KEY;
+if (gem) ok("GEMINI_API_KEY (Nano Banana 3 images, about $0.05 each)"); else no("GEMINI_API_KEY not set");
+if (oai) ok("OPENAI_API_KEY (GPT Image 2.5)"); else no("OPENAI_API_KEY not set");
+if (!gem && !oai) console.log("        No image key: panoramas still work with code-drawn backgrounds or your own images.\n        For AI images get a key at https://aistudio.google.com/apikey and set GEMINI_API_KEY.");
+
+if (fs.existsSync(path.join(homedir(), ".claude", "skills", "brand-kit", "lib", "render.mjs"))) ok("brand-kit found (brand colours and logo load by themselves)");
+else console.log("        Optional: brand-kit (https://github.com/guyaga/brand-kit) keeps your colours and logo in one place.");
+
+if (fs.existsSync(path.join(homedir(), ".claude", "skills", "social-media-publisher", "scripts", "publish.mjs"))) ok("social-media-publisher found (post or schedule the result)");
+else console.log("        Optional: to post from Claude, install https://github.com/guyaga/10d10s-day07-social-media");
+
+console.log("");
+if (steps.length) { console.log("Next steps:"); steps.forEach((s, i) => console.log(`  ${i + 1}. ${s}`)); console.log(""); }
+if (sharpOk) {
+  console.log("Try a free test (no API key, no cost):");
+  console.log(`  node "${path.join(SKILL_DIR, "panorama.mjs")}" --slides 4 --hook "My first seamless carousel" --points "One idea|Another idea" --cta "Follow for more"\n`);
 }
-
-console.log("");
-if (BRAND_KIT_INSTALLED) {
-  console.log("✓ brand-kit detected — carousels will auto-pull your active brand.");
-} else {
-  console.log("ℹ brand-kit NOT installed.");
-  console.log("  social-carousel will work standalone — it'll ask for your brand once and cache it locally.");
-  console.log("  For shared brand profiles across multiple skills, install brand-kit:");
-  console.log("    https://github.com/guyaga/brand-kit");
-}
-
-console.log("");
-console.log("Generate your first carousel:");
-console.log(`  node "${path.join(SKILL_DIR, "cli.mjs")}"`);
-console.log("");
