@@ -1,0 +1,16 @@
+{
+  "look": "editorial",
+  "lang": "en",
+  "brand": "demo-brand.json",
+  "useLogo": false,
+  "kicker": "Field notes",
+  "slides": [
+    { "role": "cover", "kicker": "A short guide", "title": "Carousels people actually save", "sub": "Five habits of posts that stop the scroll" },
+    { "role": "point", "kicker": "Hook", "title": "Lead with the payoff", "body": "Say what they get in eight words or fewer. No warm-up, no 'in today's post'." },
+    { "role": "point", "kicker": "Rhythm", "title": "One idea per slide", "body": "If a slide needs two headlines, it needs to be two slides." },
+    { "role": "stat", "value": "8", "label": "words, at most, on the cover line", "body": "A short line reads at a glance, while the thumb is still moving." },
+    { "role": "quote", "text": "Design the last slide first. Everything else walks toward it.", "by": "Studio note" },
+    { "role": "list", "title": "Before you post", "items": ["The cover reads as a small thumbnail", "No text near the edges", "One action on the last slide"] },
+    { "role": "cta", "title": "Save this for your next post", "action": "Save and share" }
+  ]
+}

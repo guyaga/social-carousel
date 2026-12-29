@@ -26,6 +26,7 @@ Background:
   --bg <image>           your own wide image (cropped to fit)
   --size 1K|2K|4K        AI size (default 2K)
 Other inputs:
+  --look <id>            lay it out in a designed look: editorial, poster, photo, data, collage, minimal
   --spec <file.json>     full design spec (see references/panorama-spec.md); written for you on every run
   --canvas <image>       split an existing wide design as is
 Formats:
@@ -49,6 +50,23 @@ for (let i = 0; i < argv.length; i++) {
   const v = argv[++i];
   if (v === undefined) { console.error(`${k} needs a value`); process.exit(2); }
   if (key === "clip") (a.clip ||= []).push(v); else a[key] = v;
+}
+
+// --look <id>: the same quick content, laid out in one of the six designed looks (see carousel.mjs looks).
+if (a.look) {
+  const { build } = await import("./lib/build.mjs");
+  const pts = String(a.points || "").split("|").map((x) => x.trim()).filter(Boolean);
+  const N = Math.max(2, Number(a.slides) || pts.length + 2);
+  const slides = [{ role: "cover", title: a.hook || "One picture. Swipe through it." }];
+  for (let k = 0; k < N - 2; k++) { const [t, ...b] = (pts[k] || `Point ${k + 1}`).split(":"); slides.push({ role: "point", title: t.trim(), body: b.join(":").trim() }); }
+  slides.push({ role: "cta", title: a.cta || "Save this. Follow for more.", action: "" });
+  const out = path.resolve(a.out || path.join(homedir(), "carousels", `${(a.name || "panorama").replace(/[^a-z0-9-]+/gi, "-")}-${new Date().toISOString().slice(0, 10)}`));
+  fs.mkdirSync(out, { recursive: true });
+  const deckFile = path.join(out, "deck.json");
+  const deck = { look: a.look, mode: "panorama", brand: "auto", slides, ...(a.bg ? { panorama: { image: path.resolve(a.bg) } } : {}) };
+  fs.writeFileSync(deckFile, JSON.stringify(deck, null, 2));
+  const r = await build(deckFile, { out, mode: "panorama", skillDir: path.dirname((await import("node:url")).fileURLToPath(import.meta.url)) });
+  process.exit(r.ok ? 0 : 1);
 }
 
 const slug = (a.name || a.hook || "panorama").toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "panorama";

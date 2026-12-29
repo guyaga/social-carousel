@@ -1,14 +1,16 @@
 {
   "name": "10d10s-bonus-social-carousel",
-  "version": "2.0.0",
-  "description": "Claude Code skill: branded social carousels, seamless panorama carousels, mixed video slides and panorama reels.",
+  "version": "3.0.0",
+  "description": "Claude Code skill: designed social carousels in six looks (Hebrew and English), seamless panoramas, generated pictures and video slides on request, Instagram-ready export.",
   "type": "module",
   "bin": {
+    "carousel": "./carousel.mjs",
     "social-carousel": "./cli.mjs",
     "social-panorama": "./panorama.mjs"
   },
   "dependencies": {
     "openai": "^6.34.0",
+    "puppeteer": "^26.3.0",
     "sharp": "^0.34.0"
   },
   "license": "MIT",
