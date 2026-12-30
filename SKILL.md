@@ -199,3 +199,4 @@ Nano Banana 3. Set `CAROUSEL_ASPECT=1:1` for square.
 Brand source, first match wins: brand-kit (`~/.claude/brand-kits/active.txt`), then `$SKILL/brand.json`,
 then a short interview that is saved for next time.
 
+Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.

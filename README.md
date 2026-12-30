@@ -16,6 +16,17 @@ LinkedIn, Facebook and Threads, in Hebrew (right to left) or English:
 
 ![The six looks, three slides each, in Hebrew and English](docs/looks/all-looks.jpg)
 
+## At a glance
+
+- **What it makes:** a designed social media carousel (1080x1350 slides, JPG/PNG, optional MP4 video slides) in Hebrew or English, exported in upload order with a contact sheet and a check report.
+- **Good for:** Instagram, LinkedIn, Facebook and Threads carousels; a seamless panorama across every swipe; a photo-story from your own event photos; carousels with a generated picture of the same person or product on several slides.
+- **Models and tools:** six HTML/CSS looks rendered by headless Chrome (puppeteer), Google Fonts. Optional: Nano Banana 3 or GPT Image 2.5 for pictures; Seedance 2.6 Flash, Seedance 2.6 or Kling for 3-6 s video slides (through fal, Higgsfield or Pika); Gemini for the face and video checks; ffmpeg for video slides.
+- **What you need:** Node.js 18+ and `npm install` in the skill folder. Design-only carousels run with no key. Optional: `GEMINI_API_KEY` (free key at https://aistudio.google.com/apikey) or `OPENAI_API_KEY` for pictures; for video slides fal (`irm https://genmedia.sh/install.ps1 | iex` on Windows or `curl -fsSL https://genmedia.sh/install | sh`, then `genmedia setup`, or `FAL_KEY`), Higgsfield (`npm i -g @higgsfield/cli`, then `higgsfield auth login`) or a `PIKA_API_KEY`. `node setup.mjs` says what is connected.
+- **Cost:** designed carousels, panoramas, checks and export are free. A picture is about $0.06, a 4 s video slide about $0.35, a face check about $0.01 per picture slide. The price is shown before anything is paid.
+- **Time:** a few minutes for a design-only carousel (estimate); pictures and video slides add a few minutes each.
+- **Works with:** brand-kit, social-media-publisher, nano-banano-pro, gpt2-image, seedance, kling.
+- **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/social-carousel ~/.claude/skills/social-carousel`, then `npm install` in that folder.
+
 ## What you need
 
 | | |
@@ -112,3 +123,7 @@ Pairs with [brand-kit](https://github.com/guyaga/brand-kit) (your colours and lo
 and [social-media-publisher](https://github.com/guyaga/10d10s-day07-social-media) (post and schedule).
 
 MIT license.
+
+---
+
+Made by Guy Aga for **Sparta by Guyaga**, the Hebrew-first AI club at https://guyaga.club. Members get the step-by-step video for this skill, the courses, hourly AI news and the community.
